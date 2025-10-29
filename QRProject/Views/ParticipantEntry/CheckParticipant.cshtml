@@ -1,0 +1,169 @@
+﻿@using QRProject.ViewModels
+@model CheckParticipantViewModel
+@{
+    ViewData["Title"] = "CheckParticipant";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f1f1;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 80px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+            button:hover {
+                background-color: #0056b3;
+            }
+
+        .error-message {
+            margin-top: 15px;
+            text-align: center;
+            color: red;
+            font-weight: bold;
+        }
+
+        @@media (max-width: 480px) {
+            .container
+
+        {
+            margin: 40px 20px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 20px;
+        }
+
+        }
+
+        .alert-danger {
+            color: #842029;
+            background-color: #f8d7da;
+            border: 1px solid #f5c2c7;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #0056b3;
+            }</style>
+</head>
+<body>
+    <div class="container">
+        <h1>Katılımcı Girişi</h1>
+
+        <form asp-action="CheckParticipant" method="post">
+            <label for="TCKimlikNo">T.C. Kimlik No:</label>
+            <input type="text" id="TCKimlikNo" asp-for="TCKimlikNo" placeholder="11 haneli T.C. Kimlik No" />
+
+           
+
+            <button type="submit" class="btn btn-primary mb-4">Gönder</button>
+          
+        </form>
+
+
+
+        
+    </div>
+</body>
+
+
+</html>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const errorMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["ErrorMessage"] ?? ""));
+        const successMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["SuccessMessage"] ?? ""));
+
+        if (errorMessage && errorMessage !== '') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Hata',
+                text: errorMessage,
+                confirmButtonText: 'Tamam'
+            });
+        }
+
+        if (successMessage && successMessage !== '') {
+            Swal.fire({
+                icon: 'success',
+                title: 'Giriş Başarılı',
+                text: successMessage,
+                timer: 2000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+                willClose: () => {
+                    window.location.href = '@Url.Action("WelcomePhonePage", "ParticipantEntry")';
+                }
+            });
+        }
+    });
+</script>
+

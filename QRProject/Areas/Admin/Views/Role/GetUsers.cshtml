@@ -1,0 +1,345 @@
+﻿@using QRProject.ViewModels
+@using System.Security.Claims
+@model List<UserViewModel>
+@{
+    ViewData["Title"] = "GetUsers";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+}
+<style>
+    .table-container {
+    margin: 40px auto;
+    max-width: 1600px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+    padding: 30px;
+    }
+
+    .table-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #1d3169;
+    text-align: center;
+    margin-bottom: 25px;
+    }
+
+    .table thead {
+    background-color: #fbbf24;
+    color: #ffffff;
+    }
+
+    .table thead th, .table tbody td {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+    background-color: #f1f5f9;
+    }
+
+    .created-date {
+    font-size: 0.875rem;
+    color: #6b7280;
+    white-space: nowrap;
+    }
+
+    .btn-delete {
+    color: #fff;
+    background-color: #dc3545;
+    border: none;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+    background-color: #c82333;
+    }
+
+    .modal-title {
+    color: black;
+    font-size: 1.5em;
+    font-weight: bolder;
+    }
+</style>
+
+<div class="container-fluid table-container">
+    <div class="table-title">Kullanıcı Listesi</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-start">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th>Roller</th>
+                    <th>Oluşturan</th>
+                    <th>Oluşturulma Tarihi</th>
+                    @if(User.HasClaim(x=>x.Type==ClaimTypes.Role && x.Value=="SuperAdmin")){
+                        <th>İşlem</th>
+                    }  
+                    
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td><strong>@Model[i].NameSurname</strong></td>
+                        <td>@Model[i].Email</td>
+                        <td>
+                            @foreach (var role in Model[i].Roles)
+                            {
+                                <span class="badge bg-danger text-white me-1">@role</span>
+                            }
+                        </td>
+                        <td>@Model[i].CreatedPerson</td>
+                        <td><span class="created-date">@Model[i].CreatedTime.ToString("dd MMMM yyyy HH:mm")</span></td>
+                        @if (User.HasClaim(x => x.Type == ClaimTypes.Role && x.Value == "SuperAdmin"))
+                        {
+                            <td>
+                                <button type="button" class="btn btn-outline-success btn-assign-role "
+                                        data-userid="@Model[i].Id"
+                                        data-username="@Model[i].NameSurname">
+                                    Rol Ata
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-remove-role"
+                                        data-userid="@Model[i].Id"
+                                        data-username="@Model[i].NameSurname"
+                                        data-userroles='@Json.Serialize(Model[i].Roles)'>
+                                    Rol Kaldır
+                                </button>
+                                <button type="submit" class="btn btn-outline-danger btn-delete-user" data-id="@Model[i].Id">Sil</button>
+                            </td>
+                        }
+                        
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+    <div class="modal fade" id="assignRoleModal" tabindex="-1" aria-labelledby="assignRoleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Rol Ata</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="assignRoleForm">
+                        <input type="hidden" id="assignModalUserId" name="userId" />
+                        <div class="mb-3">
+
+                            <select id="roleSelect" class="form-select" name="roles" multiple>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success">Rol Ata</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Rol Kaldırma -->
+    <div class="modal fade" id="removeRoleModal" tabindex="-1" aria-labelledby="removeRoleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Rol Kaldır</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="removeRoleForm">
+                        <input type="hidden" id="removeModalUserId" name="userId" />
+                        <div id="userRolesCheckboxes" class="mb-4 text-dark">
+                        </div>
+                       
+                        <button type="submit" class="btn btn-danger">Seçilen Rolleri Kaldır</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+        $(document).ready(function () {
+        $('.btn-delete-user').click(function (e) {
+            e.preventDefault();
+
+            const userId = $(this).data('id');
+            const row = $(this).closest('tr');
+
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: "Bu kullanıcıyı silmek üzeresiniz!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Evet, sil!',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/admin/member/DeleteUser/' + userId,
+                        type: 'DELETE',
+                        success: function () {
+                            Swal.fire({
+                                title: 'Silindi!',
+                                text: 'Kullanıcı başarıyla silindi.',
+                                icon: 'success',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        },
+                        error: function () {
+                            Swal.fire(
+                                'Hata!',
+                                'Silme işlemi sırasında bir hata oluştu.',
+                                'error'
+                            );
+                        }
+                    });
+                }
+            });
+        });
+    });
+
+</script>
+
+<script>
+    $(document).ready(function () {
+        $('.btn-remove-role').click(function () {
+            const userId = $(this).data('userid');
+            const userName = $(this).data('username');
+            const roles = $(this).data('userroles');
+
+            $('#removeModalUserName').text(userName);
+            $('#removeModalUserId').val(userId);
+
+            const checkboxesContainer = $('#userRolesCheckboxes');
+            checkboxesContainer.empty();
+
+            if (roles.length === 0) {
+                checkboxesContainer.append('<p>Kullanıcının atanmış bir rolü yok.</p>');
+            } else {
+                roles.forEach(role => {
+                    const checkbox = `
+                           <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input m-0" type="checkbox" name="roles" value="${role}" id="check-${role}">
+                                <label class="form-check-label m-0" for="check-${role}">${role}</label>
+                           </div>
+                    `;
+                    checkboxesContainer.append(checkbox);
+                });
+            }
+
+            $('#removeRoleModal').modal('show');
+        });
+
+        $('#removeRoleForm').submit(function (e) {
+            e.preventDefault();
+
+            const userId = $('#removeModalUserId').val();
+            const selectedRoles = [];
+            $('#userRolesCheckboxes input:checked').each(function () {
+                selectedRoles.push($(this).val());
+            });
+
+            if (selectedRoles.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Uyarı',
+                    text: 'Lütfen kaldırmak istediğiniz en az bir rol seçin.'
+                });
+                return;
+            }
+
+            $.ajax({
+                url: '/admin/role/RemoveRoles',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ userId: userId, roles: selectedRoles }),
+                success: function (response) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Başarılı',
+                        text: response.message
+                    }).then(() => {
+                        location.reload();
+                    });
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata',
+                        text: xhr.responseJSON?.message || 'Bir hata oluştu.'
+                    });
+                }
+            });
+        });
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $('.btn-assign-role').click(function () {
+            const userId = $(this).data('userid');
+            const userName = $(this).data('username');
+            $('#assignModalUserId').val(userId);
+            $('#assignModalUserName').text(userName);
+
+            $('#roleSelect').empty();
+
+            $.get('/admin/role/GetAllRoles', function (roles) {
+                roles.forEach(role => {
+                    $('#roleSelect').append(`<option value="${role}">${role}</option>`);
+                });
+                $('#assignRoleModal').modal('show');
+            });
+        });
+
+        // Form submit
+        $('#assignRoleForm').submit(function (e) {
+            e.preventDefault();
+
+            const userId = $('#assignModalUserId').val();
+            const selectedRoles = $('#roleSelect').val();
+
+            if (selectedRoles.length === 0) {
+                Swal.fire('Uyarı', 'Lütfen en az bir rol seçin.', 'warning');
+                return;
+            }
+
+            $.ajax({
+                url: '/admin/role/AssignRole',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ userId: userId, roles: selectedRoles }),
+                success: function (response) {
+                    Swal.fire('Başarılı', response.message, 'success').then(() => location.reload());
+                },
+                error: function (xhr) {
+                    Swal.fire('Hata', xhr.responseJSON?.message || 'Rol atama sırasında hata oluştu.', 'error');
+                }
+            });
+        });
+
+    });
+</script>
+
+

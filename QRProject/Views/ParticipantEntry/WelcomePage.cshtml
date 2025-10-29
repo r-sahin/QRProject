@@ -1,0 +1,95 @@
+﻿@model QRProject.ViewModels.WelcomePageViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoş Geldiniz</title>
+    <meta http-equiv="refresh" content="5; url=/ParticipantEntry" />
+    <style>
+        
+        body {
+            height: 100vh;
+            background: url('@Url.Content("~/img/1.png")') no-repeat center center/cover;
+            background-color: #1d3169;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            color: #fff;
+        }
+
+        
+        h1 {
+            font-size: 70px;
+            margin-bottom: 20px;
+            color: #fbbf24;
+            text-shadow: 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        
+        p.kurum {
+            font-size: 40px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        
+        p.giris-saati {
+            font-size: 30px;
+            color: #ddd;
+            margin-bottom: 30px;
+        }
+
+
+        .redirect-info {
+            font-size: 25px;
+            color: #f3f3f3;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(29, 49, 105, 0.8);
+            border-radius: 15px;
+            padding: 60px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        
+        .overlay {
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+    <div class="container">
+        <h1>Hoş Geldiniz, @Model.NameSurname</h1>
+        <p class="kurum">Kurum: @Model.Kurumu</p>
+        <p class="giris-saati">Giriş Saati: @Model.GirisSaati.ToString("dd.MM.yyyy HH:mm")</p>
+        <div class="redirect-info">
+            <p>5 saniye sonra anasayfaya yönlendirileceksiniz...</p>
+        </div>
+    </div>
+    </div>
+</body>
+</html>

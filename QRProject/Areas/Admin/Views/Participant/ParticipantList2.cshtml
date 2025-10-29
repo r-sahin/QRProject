@@ -1,0 +1,66 @@
+﻿@using QRProject.Areas.Admin.Models
+
+@{
+    Layout = null;
+}
+
+@model FilterViewModel
+
+<form asp-action="ParticipantList2" method="get">
+    <div>
+        <label for="ay">Ay</label>
+        <select id="ay" name="ay" class="form-select">
+            <option value="">Seçiniz</option>
+            @for (int i = 1; i <= 12; i++)
+            {
+                <option value="@i" @(Model.Ay == i ? "selected" : "")>@i</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="gun">Gün</label>
+        <select id="gun" name="gun" class="form-select">
+            <option value="">Seçiniz</option>
+            @for (int i = 1; i <= 31; i++)
+            {
+                <option value="@i" @(Model.Gun == i ? "selected" : "")>@i</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filtrele</button>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Ad Soyad</th>
+            <th>Email</th>
+            <th>Giriş Tarihi</th>
+            <th>Kurum</th>
+            <th>Ziyaret Sebebi</th>
+            <th>QR Code</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Participants != null && Model.Participants.Any())
+        {
+            foreach (var item in Model.Participants)
+            {
+                <tr>
+                    <td>@item.AdSoyad</td>
+                    <td>@item.Email</td>
+                    <td>@item.GirisTarihi.ToShortDateString()</td>
+                    <td>@item.Kurumu</td>
+                    <td>@item.ZiyaretSebebi</td>
+                    
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6">Kayıt bulunamadı.</td>
+            </tr>
+        }
+    </tbody>
+</table>

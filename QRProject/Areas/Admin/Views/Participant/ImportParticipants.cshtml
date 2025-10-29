@@ -1,0 +1,122 @@
+﻿@model QRProject.Areas.Admin.Models.ParticipantImportViewModel
+@{
+    ViewData["Title"] = "ImportParticipants";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+}
+
+<style>
+    
+    .custom-form {
+        background-color: #f9fafb;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        max-width: 600px;
+        margin: 40px auto;
+        border-left: 8px solid #1d3169;
+        margin-top:180px;
+    }
+
+    .custom-form label {
+        font-weight: 600;
+        color: #1d3169;
+        text-align:start;
+    }
+
+    .custom-form input[type="file"],
+    .custom-form input[type="date"] {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 12px;
+        transition: border-color 0.3s ease;
+    }
+
+    .custom-form input[type="file"]:focus,
+    .custom-form input[type="date"]:focus {
+        border-color: #1d3169;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(29, 49, 105, 0.2);
+    }
+
+    .custom-form .btn-primary {
+        background-color: #1d3169;
+        border: none;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: background-color 0.3s ease;
+    }
+
+    .custom-form .btn-primary:hover {
+        background-color: #fbbf24;
+        color: #1d3169;
+    }
+</style>
+
+<form id="form" method="post" asp-controller="Participant" asp-area="Admin" asp-action="ImportParticipants" enctype="multipart/form-data" class="custom-form">
+    <div class="form-group mb-4">
+        <label for="ExcelFile"> Excel Dosyasını Yükle</label>
+        <input type="file" name="ExcelFile" id="ExcelFile" class="form-control mt-2" asp-for="ExcelFile" accept=".xlsx, .xls" required />
+    </div>
+
+    <div class="form-group mb-4">
+        <label for="ComingDate">Katılımcıların Geleceği Tarih</label>
+        <input type="date" name="ComingDate" id="ComingDate" class="form-control mt-2" asp-for="ComingDate" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Yükle</button>
+</form>
+
+
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $("form").on("submit", function (event) {
+        event.preventDefault();
+
+        var formData = new FormData(this);
+        $.ajax({
+            type: "POST",
+            url: $(this).attr("action"),
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: response.message,
+                        showConfirmButton: false,
+                        timer: 2500
+                    }).then(() => {
+                        
+                        if (response.redirect) {
+                            window.location.href = response.redirect;
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: response.message,
+                        showConfirmButton: false,
+                        timer: 2500
+                    });
+                }
+            },
+            error: function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Bir hata oluştu!',
+                    showConfirmButton: false,
+                    timer: 1500
+                });
+            }
+        });
+    });
+</script>
+
+
+
+
+

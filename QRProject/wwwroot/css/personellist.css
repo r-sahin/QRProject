@@ -1,0 +1,220 @@
+﻿.report-section {
+    padding: 40px 30px;
+    text-align: center;
+    background-color: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    margin-top: 25px;
+    border-radius: 20px;
+}
+
+.report-section h2 {
+    font-size: 2rem;
+    padding: 15px 20px;
+    background-color: #fbbf24;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #1d3169;
+    margin-bottom: 20px;
+}
+
+
+.personel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .personel-header h2 {
+        margin: 0;
+        flex-grow: 1;
+        text-align: center;
+    }
+
+.btn-personel-ekle {
+    background-color: #1d3169;
+    color: #fff;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: transform 0.4s ease;
+}
+
+    .btn-personel-ekle:hover {
+        transform: scale(1.1);
+    }
+
+/* Personel Kartları */
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.card {
+    width: 24rem;
+    border: 3px solid #fbbf24;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    background-color: #fff;
+    position: relative;
+    transition: all 0.5s;
+}
+
+    .card:hover {
+        transform: translateY(-20px);
+    }
+
+.card-img-top {
+    height: 340px;
+    object-fit: cover;
+}
+
+.card-body {
+    border-top: 3px solid #fbbf24;
+    padding: 20px;
+    padding-bottom: 35px;
+    text-align: center;
+    color: #fff;
+    background: rgba(29,49,105,1);
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.card-text {
+    font-size: 1.2rem;
+    color: #fff;
+    margin-bottom: 30px;
+}
+
+.btn-edit {
+    background-color: #fbbf24;
+    border: none;
+    color: #1d3169;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.btn-details {
+    background-color: #fff;
+    border: none;
+    color: #1d3169;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+    .btn-details:hover {
+        background-color: #ccc;
+    }
+
+.btn-remove {
+    background-color: #fe2828;
+    border: none;
+    color: #fff;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+    .btn-remove:hover {
+        background-color: #6c1e1e;
+    }
+
+
+
+.filter-section {
+    margin-top: 10px;
+    padding: 10px;
+    background: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+    border-radius: 5px;
+}
+
+    .filter-section input {
+        width: 300px;
+    }
+
+    .filter-section select,
+    .filter-section input {
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: 1px solid #fbbf24;
+        transition: border-color 0.3s ease;
+        font-size: 1rem;
+    }
+
+        .filter-section select:focus,
+        .filter-section input:focus {
+            border-color: #fbbf24;
+            outline: none;
+        }
+
+    .filter-section select,
+    .filter-section input {
+        background-color: #f9fafb;
+    }
+
+        .filter-section select:hover,
+        .filter-section input:hover {
+            background-color: #f1f5f9;
+        }
+
+
+@@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.6rem;
+    }
+
+    .navbar-nav .nav-link {
+        font-size: 1.1rem;
+        padding: 8px 15px;
+    }
+
+    .hero-text {
+        font-size: 2rem;
+    }
+
+    .hero-subtext {
+        font-size: 1rem;
+    }
+}
+
+.aktif {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 10px 30px;
+    background-color: #4cd621;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.pasif {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 10px 30px;
+    background-color: #dc1b14;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+}

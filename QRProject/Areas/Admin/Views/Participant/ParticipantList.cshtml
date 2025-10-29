@@ -1,0 +1,696 @@
+﻿@using System.Security.Claims
+@model QRProject.Areas.Admin.Models.FilterViewModel
+@{
+    ViewData["Title"] = "TomorrowParticipants";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+    int count = 0;
+}
+<style>
+    #searchInput {
+        border-color: #fbbf24;
+        padding: 10px 15px;
+        font-size: 1rem;
+        width: 340px;
+    }
+
+    #searchInput:focus {
+            border-color: #fbbf24;
+            outline: none;
+    }
+
+
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #fbbf24;
+    }
+
+    .card-text {
+        font-size: 1.2rem;
+        color: #fff;
+    }
+
+    .modal-title {
+        font-weight: 700;
+        font-size: 1.5em;
+    }
+
+    td {
+        text-align: center;
+        vertical-align: middle
+    }
+
+    #manuelLabel {
+        font-size: 1.2em;
+        font-weight: bolder;
+    }
+
+    .manuel-select {
+        margin-bottom: 30px;
+    }
+</style>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.6.0/dist/sweetalert2.min.css" rel="stylesheet">
+<div class="container my-3">
+    <div class="d-flex align-items-center justify-content-between mb-4 mt-4 title py-3 px-4 text-dark" style="background:#fbbf24; border-radius:10px;">
+        <h2 class="text-center fw-bold d-flex align-items-center">@ViewBag.selectedDate - Katılımcı Listesi</h2>
+        <div class="d-flex gap-2">
+            
+            
+            <a href="#" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick="loadDetails()">Detayları Gör</a>
+
+            @if (User.HasClaim(x => x.Type == ClaimTypes.Role && (x.Value == "SuperAdmin" || x.Value == "Admin")))
+            {
+                
+                <div class="btn-group">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Mail İşlemleri
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" id="sendMailBtn">Mail Gönder</a></li>
+                        <li><a class="dropdown-item text-danger" id="btnGetUsers">Mail Gönderildi Mi?</a></li>
+                    </ul>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Giriş İşlemleri
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#manualLoginModal">Manuel Giriş Yap</a></li>
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#ZiyaretciGiris">Ziyaretçi Girişi</a></li>
+                    </ul>
+                </div>
+            }
+            @if(User.HasClaim(x=>x.Type==ClaimTypes.Role && x.Value=="Danisma")){
+                <a class="btn btn-outline-danger" href="#" data-bs-toggle="modal" data-bs-target="#ZiyaretciGiris">Ziyaretçi Girişi</a>
+                <a class="btn btn-outline-dark" href="#" data-bs-toggle="modal" data-bs-target="#manualLoginModal">Manuel Giriş</a>
+            }
+            
+            <a href="@Url.Action("SuccessLogin", "Participant", new { gun = Model.Gun, ay = Model.Ay, yil = Model.yil })" class="btn btn-outline-success">Giriş Yapanlar</a>
+        </div>
+    </div>
+
+
+
+    <div class="mb-3 d-flex align-items-center justify-content-between">
+
+        <input type="text" id="searchInput" class="form-control" style="width: 350px;" placeholder="İsim veya soyisim arayın..." onkeyup="filterTable()" />
+
+        <form method="get" asp-action="ParticipantList" class="d-flex align-items-center gap-2 mx-4" onsubmit="return validateDate()">
+            <select id="gun" name="gun" class="form-select" style="width: 110px;">
+                <option value="">Gün Seçiniz</option>
+                @for (int i = 1; i <= 31; i++)
+                {
+                    <option value="@i" @(Model.Gun == i ? "selected" : "")>@i</option>
+                }
+            </select>
+
+            <select id="ay" name="ay" class="form-select" style="width: 120px;">
+                <option value="">Ay Seçiniz</option>
+                @{
+                    string[] aylar = { " ", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık" };
+                    for (int i = 1; i < aylar.Length; i++)
+                    {
+                        <option value="@i" @(Model.Ay == i ? "selected" : "")>@aylar[i]</option>
+                    }
+                }
+            </select>
+
+            <select id="yil" name="yil" class="form-select">
+                <option value="">Yıl Seçiniz</option>
+                @for (int i = DateTime.Now.Year; i <= DateTime.Now.Year + 10; i++)
+                {
+                    <option value="@i" @(Model.yil == i ? "selected" : "")>@i</option>
+                }
+            </select>
+
+            <button type="submit" class="btn btn-outline-success" style="min-width: 120px;">Filtrele</button>
+        </form>
+
+    </div>
+
+
+    @if (Model != null && Model.Participants.Any())
+
+    {
+        <table id="participantTable" class="table table-hover table-bordered shadow-sm ">
+            <thead class="thead-dark">
+                <tr>
+                    <th>#</th>
+                    <th>İsim Soyisim</th>
+                    <th>Email</th>
+                    <th>Ziyaret Sebebi</th>
+                    <th>Kurum</th>
+                    <th>Geleceği Tarih</th>
+                    <th>QR Kodu</th>
+                    <th>Sil</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var participant in Model.Participants)
+                {
+                    <tr>
+                        <td>@(++count)</td>
+                        <td>@participant.AdSoyad</td>
+                        <td>@participant.Email</td>
+                        <td>@participant.ZiyaretSebebi</td>
+                        <td>@participant.Kurumu</td>
+                        <td>@participant.GirisTarihi.ToString("dd MMMM yyyy")</td>
+                        <td><img src="@participant.QrCode" alt="Alternate Text" width="80" height="80" loading="lazy" /></td>
+                        
+                        <td><a href="#" class="btn btn-outline-danger participant-delete" data-id="@participant.Id">Sil</a></td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.Message))
+    {
+        <div class="alert alert-danger text-center mt-4">
+            <strong>@ViewBag.Message</strong>
+        </div>
+    }
+   
+
+
+
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+
+            <div class="modal-content">
+                <div class="modal-header px-4">
+                    <h5 class="modal-title text-dark" id="detailsModalLabel">
+                        @ViewBag.selectedDate - Katılımcı Listesi
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="detailsContainer" class="d-flex flex-wrap gap-4 justify-content-center">
+                      
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="modal fade" id="manualLoginModal" tabindex="-1" aria-labelledby="manualLoginModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark" id="manualLoginModalLabel">Katılımcı Seç</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <form id="manualLoginForm" method="post">
+                        <div class="mb-3">
+
+                            <select id="participantSelect" class="form-select" aria-label="Katılımcı Seç" required>
+                                <option value="" disabled selected>Seçiniz</option>
+                                @foreach (var participant in Model!.Participants)
+                                {
+                                    <option value="@participant.Id">@participant.AdSoyad</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ZiyaretciGiris" tabindex="-1" aria-labelledby="ZiyaretciGirisLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg rounded">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark fw-bold" id="ZiyaretciGirisLabel">Ziyaretçi Girişi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4 px-3">
+                    <form method="post" id="ziyaretciForm">
+                        <div class="mb-3">
+                            <input type="text" id="ZiyareciAdSoyad" class="form-control shadow-sm rounded" placeholder="Ad ve Soyad Giriniz..." />
+                        </div>
+                        <div class="mb-3">
+                            <select id="ZiyaretciSirket" class="form-select shadow-sm rounded" required>
+                                <option value="" selected disabled>Seçiniz</option>
+                                <option value="TGS">TGS</option>
+                                <option value="THY">THY</option>
+                                <option value="AJET">AJET</option>
+                                <option value="HKÜ">HKÜ</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <input class="form-control shadow-sm rounded" type="datetime-local" id="ZiyareciGelecegiTarih" required />
+                        </div>
+                        <div class="d-grid">
+                            <button type="button" class="btn btn-primary shadow-sm rounded" id="submitButton">Giriş Yap</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="mailModal" tabindex="-1" aria-labelledby="mailModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title text-dark" id="mailModalLabel">Mail Gönderilmeyen Kullanıcılar</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="userList" class="text-dark">
+                      
+                    </div>
+                    <p id="errorMessage" class="text-danger" style="display: none;"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="SendMail">Gönder</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.6.0/dist/sweetalert2.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+
+<script>
+    function validateDate() {
+        var gun = parseInt(document.getElementById("gun").value);
+        var ay = parseInt(document.getElementById("ay").value);
+        var yil = parseInt(document.getElementById("yil").value);
+
+        if (!gun || !ay || !yil) {
+            Swal.fire({
+                icon: "warning",
+                title: "Uyarı",
+                text: "Lütfen tüm tarih alanlarını seçiniz!",
+            });
+            return false;
+        }
+
+        
+        var ayIsimleri = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+        var ayAdi = ayIsimleri[ay]; 
+
+        var maxGun = new Date(yil, ay, 0).getDate(); 
+
+        if (gun > maxGun) {
+            Swal.fire({
+                icon: "error",
+                title: "Geçersiz Tarih!",
+                text: `${yil} yılında ${ayAdi} ayı için en fazla ${maxGun} gün olabilir.`,
+            });
+            return false;
+        }
+
+        return true;
+    }
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        $("#btnGetUsers").click(function () {
+            $("#mailModal").modal("show");
+            $.ajax({
+                url: "/admin/Participant/GetValueFalseToMailSend",
+                type: "GET",
+                success: function (response) {
+                    console.log(response);
+                    if (response.success) {
+                        let userList = $("#userList");
+                        userList.empty();
+
+                        response.data.forEach(user => {
+                            userList.append(`
+                                <div class="form-check d-flex justify-content-start">
+                                    <input class="form-check-input user-checkbox" type="checkbox" value="${user.id}" id="user${user.id}">
+                                    <label class="form-check-label mx-4" for="user${user.id}">
+                                        ${user.name}
+                                    </label>
+                                </div>
+                            `);
+                        });
+
+                        $("#errorMessage").hide();
+                    } else {
+                        $("#errorMessage").text(response.message).show();
+                        $("#userList").empty();
+                    }
+                }
+            });
+        });
+
+        
+        $("#SendMail").click(function () {
+            let selectedUsers = [];
+
+            $(".user-checkbox:checked").each(function () {
+                selectedUsers.push($(this).val());
+            });
+
+            if (selectedUsers.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Uyarı!',
+                    text: 'Lütfen en az bir kullanıcı seçin.',
+                });
+                return;
+            }
+
+            $.ajax({
+                url: "/admin/Participant/SendEmailsToSelectedUsers",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ userIds: selectedUsers }),
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Başarılı!',
+                            text: 'Seçili kullanıcılara e-posta başarıyla gönderildi.',
+                        }).then(() => {
+                            location.reload(); 
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Hata!',
+                            text: 'Mail gönderme başarısız: ' + response.message,
+                        });
+                    }
+                }
+            });
+        });
+    });
+</script>
+
+
+
+
+<script>
+    function filterTable() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        const table = document.getElementById('participantTable');
+        const rows = table.getElementsByTagName('tr');
+
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let found = false;
+
+            for (let j = 0; j < cells.length; j++) {
+                if (cells[j].innerText.toLowerCase().includes(searchInput)) {
+                    found = true;
+                    break;
+                }
+            }
+
+            rows[i].style.display = found ? '' : 'none';
+        }
+    }
+</script>
+<script>
+
+    function loadDetails() {
+        const detailsContainer = document.getElementById('detailsContainer');
+        detailsContainer.innerHTML = '<p>Yükleniyor...</p>';
+
+
+        fetch(`/admin/Participant/GetParticipantStatistic?ay=${@Model.Ay}&gun=${@Model.Gun}&yil=${@Model.yil}`)
+        .then(response => {
+        if (!response.ok) {
+           throw new Error('Veri alınamadı!');
+        }
+       return response.json();
+        }).then(data => {
+            detailsContainer.innerHTML = '';
+
+            const createCard = (title, text, color = '#ffffff', textColor = '#000000') => `
+                <div class="card shadow-sm p-2" style="width: 18rem; border-radius: 10px; background-color: ${color}; color: ${textColor};">
+                    <div class="card-body">
+                        <h5 class="card-title">${title}</h5>
+                        <p class="card-text">${text}</p>
+                    </div>
+                </div>`;
+
+            data.kurumuToplamı.forEach(item => {
+                const card = createCard(
+                    `${item.kurumuToplamı}`,
+                    `${item.kurumu}`,
+                    '#1d3169'
+                );
+                detailsContainer.innerHTML += card;
+            });
+
+            data.ziyaretSebebiToplam.forEach(item => {
+                const card = createCard(
+                    `${item.ziyaretSebebiToplam}`,
+                    `${item.ziyaretSebebi}`,
+                    '#1d3169'
+                );
+                detailsContainer.innerHTML += card;
+            });
+
+            const totalCard = createCard(
+                `<strong>${data.totalParticipant}</strong>`,
+                'Toplam Katılımcı',
+                '#1d3169',
+                '#ffffff'
+            );
+            detailsContainer.innerHTML += totalCard;
+        })
+        .catch(error => {
+            detailsContainer.innerHTML = `<p class="text-danger">Hata: ${error.message}</p>`;
+        });
+    }
+</script>
+
+
+@* Mail işlemi başka bir yerde kullanılacak. O yüzden burada kalsın. Alacağım. 
+ *@<script>
+       document.getElementById("sendMailBtn").addEventListener("click", function (e) {
+           e.preventDefault();
+           Swal.fire({
+               title: 'Mail göndermek istediğinize emin misiniz?',
+               text: "Bu işlem yarınki katılımcılara mail gönderecek.",
+               icon: 'warning',
+               showCancelButton: true,
+               confirmButtonColor: '#3085d6',
+               cancelButtonColor: '#d33',
+               confirmButtonText: 'Evet',
+               cancelButtonText: 'İptal'
+           }).then((result) => {
+               if (result.isConfirmed) {
+                   fetch('/admin/Participant/SendMailForTomorrowParticipants', {
+                       method: 'POST',
+                       headers: { 'Content-Type': 'application/json' }
+                   })
+                   .then(response => response.json())
+                   .then(data => {
+                       if (data.success) {
+                           Swal.fire(
+                               'Başarılı!',
+                               data.message,
+                               'success'
+                           );
+                       } else {
+                           Swal.fire(
+                               'Hata!',
+                               data.message,
+                               'error'
+                           );
+                       }
+                   })
+                   .catch(error => {
+                       Swal.fire(
+                           'Hata!',
+                           'Mail gönderimi sırasında beklenmedik bir hata oluştu.',
+                           'error'
+                       );
+                   });
+               }
+           });
+       });
+</script>
+
+<script>
+    document.getElementById('manualLoginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const participantId = document.getElementById('participantSelect').value;
+
+      fetch('@Url.Action("ManuelLogin", "Participant")', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ Id: participantId }),
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Başarılı!',
+            text: 'Giriş işlemi başarıyla tamamlandı.',
+            confirmButtonText: 'Tamam'
+          }).then(() => {
+            window.location.href = '@Url.Action("ParticipantList", "Participant")';
+          });
+        } else {
+          // Error notification
+          Swal.fire({
+            icon: 'error',
+            title: 'Hata!',
+            text: data.message,
+            confirmButtonText: 'Tamam'
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Bir hata oluştu!',
+          text: 'Lütfen tekrar deneyin.',
+          confirmButtonText: 'Tamam'
+        });
+      });
+    });
+
+
+</script>
+<script>
+         $(document).ready(function () {
+        $("#submitButton").on("click", function (e) {
+            e.preventDefault(); 
+
+            
+            const formData = {
+                NameSurname: $("#ZiyareciAdSoyad").val(),
+                Kurumu: $("#ZiyaretciSirket").val(),
+                GeldigiTarih: $("#ZiyareciGelecegiTarih").val(),
+            };
+
+           
+            if (!formData.NameSurname || !formData.Kurumu || !formData.GeldigiTarih) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Eksik Bilgi',
+                    text: 'Lütfen tüm alanları doldurun!',
+                });
+                return;
+            }
+
+            
+            $.ajax({
+                url: '/admin/Participant/CreateParticipantEntry',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Başarılı',
+                            text: response.message,
+                        }).then(() => {
+                            $("#ziyaretciForm")[0].reset(); 
+                            $('#ZiyaretciGiris').modal('hide'); 
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Başarısız',
+                            text: response.message,
+                        });
+                    }
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata',
+                        text: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+                    });
+                }
+            });
+        });
+    });
+
+
+</script>
+
+<script>
+         $(document).ready(function () {
+        $(".participant-delete").on("click", function (e) {
+            e.preventDefault();
+
+            const participantId = $(this).data("id");
+
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: "Bu katılımcı silinecek. Geri alamazsınız!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Evet, sil!',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("DeleteParticipant", "Participant")',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ id: participantId }),
+                        success: function (response) {
+                            console.log(participantId);
+                            if (response.success) {
+                                Swal.fire('Silindi!', 'Katılımcı başarıyla silindi.', 'success')
+                                    .then(() => location.reload());
+                            } else {
+                                Swal.fire('Hata!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Hata!', 'Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
+                        }
+                    });
+                }
+            });
+        });
+    });
+
+
+</script>
+
+
+

@@ -1,0 +1,112 @@
+﻿
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #f4f5f7;
+    color: #2d3748;
+}
+
+
+.navbar {
+    background-color: #1d3169; 
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+    padding: 15px;
+}
+
+.navbar-brand {
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 1px;
+    transition: color 0.3s ease;
+}
+
+    .navbar-brand:hover {
+        color: #fbbf24 !important; 
+    }
+
+.navbar-nav .nav-link {
+    color: #e2e8f0 !important;
+    font-size: 1.2rem;
+    padding: 12px 25px;
+    transition: all 0.3s ease;
+    border-radius: 30px; 
+    margin: 0 10px; 
+}
+
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link:focus {
+        color: #fbbf24 !important;
+        background-color: rgba(251, 191, 36, 0.2);
+        text-decoration: none;
+        transform: scale(1.05); 
+    }
+
+
+.dropdown-menu {
+    background-color: #4a5568; 
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    padding: 10px;
+}
+
+.dropdown-item {
+    color: #e2e8f0 !important;
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: 400;
+    transition: background-color 0.3s ease;
+}
+
+    .dropdown-item:hover {
+        background-color: #2b3443;
+        color: #fbbf24 !important;
+    }
+
+
+.hero-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-align: center;
+    padding: 75px 50px;
+    
+}
+
+.hero-text {
+    font-size: 3rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.hero-subtext {
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin: 20px auto;
+    line-height: 1.7;
+}
+
+
+@@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.6rem;
+    }
+
+    .navbar-nav .nav-link {
+        font-size: 1.1rem;
+        padding: 8px 15px;
+    }
+
+    .hero-text {
+        font-size: 2rem;
+    }
+
+    .hero-subtext {
+        font-size: 1rem;
+    }
+}

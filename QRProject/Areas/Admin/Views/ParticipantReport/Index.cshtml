@@ -1,0 +1,163 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+}
+
+
+
+
+<style>
+    
+
+    .chart-card {
+        background-color: #f1f5f9;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+    }
+
+    .chart-title {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 25px;
+        color: #2d3748;
+    }
+
+    .chart-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 120px;
+    }
+
+    .chart-card {
+        max-width: 35%;
+        margin-bottom: 50px;
+    }
+</style>
+
+
+    <div class="container mt-4">
+        <div class="d-flex align-items-center justify-content-between mb-4 mt-4 title py-3 px-4 text-dark" style="background:#fbbf24; border-radius:10px; ">
+            <h2 class="text-center fw-bold d-flex align-items-center">İstatistikler (Tüm Zamanlar)</h2>
+
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-card">
+                <div class="chart-title">En Yoğun Gün</div>
+                <h3 id="busiestDayParticipant" class="text-center text-primary fw-bold"></h3>
+            </div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-card">
+                <div class="chart-title">Gelmesi Beklenen Katılımcı Sayısı</div>
+                <h3 id="expectedToArriveParticipant" class="text-center text-primary fw-bold"></h3>
+            </div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-card">
+                <div class="chart-title">Giriş Yapan Toplam Katılımcı Sayısı</div>
+                <h3 id="toplamKatilimci" class="text-center text-primary fw-bold"></h3>
+            </div>
+        </div>
+
+        <div class="chart-container mt-4">
+            <div class="chart-card mt-4">
+                <div class="chart-title">Kurumlarına Göre Ziyaretçiler</div>
+                <canvas id="kurumChart"></canvas>
+            </div>
+            <div class="chart-card mt-4">
+                <div class="chart-title">Ziyaret Sebebine Göre Katılımcılar</div>
+                <canvas id="ziyaretSebebiChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container mt-4">
+            <div class="chart-card">
+                <div class="chart-title">Aylara Göre Katılımcılar</div>
+                <canvas id="tarihMonthChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">Yıllara Göre Katılımcılar</div>
+                <canvas id="tarihYearChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $.ajax({
+                url: '/admin/ParticipantReport/GetChartData',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        console.log(response);
+
+                        $("#toplamKatilimci").text(response.allParticipant);
+                        $("#expectedToArriveParticipant").text(response.expectedToArrive);
+                              $("#busiestDayParticipant").text(response.busiestDayParticipant.tarih + " - " + response.busiestDayParticipant.count + " kişi");
+
+
+                        renderChart('kurumChart', 'Kurumlara Göre Dağılım',
+                            response.kurumData.map(x => x.kurum),
+                            response.kurumData.map(x => x.count));
+
+                        renderChart('ziyaretSebebiChart', 'Ziyaret Sebebine Göre Dağılım',
+                            response.ziyaretSebebiData.map(x => x.ziyaretSebebi),
+                            response.ziyaretSebebiData.map(x => x.count));
+
+                        renderChart('tarihMonthChart', 'Aylık Katılım Dağılımı(Toplam)',
+                            response.tarihMonthData.map(x => x.tarih),
+                            response.tarihMonthData.map(x => x.count));
+
+                        renderChart('tarihYearChart', 'Yıllık Katılım Dağılımı(Toplam)',
+                            response.tarihYearData.map(x => x.tarih),
+                            response.tarihYearData.map(x => x.count));
+                    }
+                }
+            });
+
+            function renderChart(canvasId, label, labels, data) {
+                var ctx = document.getElementById(canvasId).getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0', '#9966ff'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                usePointStyle: false,
+                                labels: {
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                enabled: true
+
+
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+
+
+

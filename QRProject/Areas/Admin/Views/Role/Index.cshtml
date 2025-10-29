@@ -1,0 +1,308 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+}
+
+@using QRProject.ViewModels
+@model List<RoleViewModel>
+
+
+<style>
+    .table-container {
+        margin: 40px auto;
+        max-width: 1200px;
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        overflow-x: auto;
+        padding: 30px;
+    }
+
+    .table-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: #1d3169;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .table thead {
+        background-color: #fbbf24;
+        color: #ffffff;
+    }
+
+        .table thead th, .table tbody td {
+            padding-top: 16px;
+            padding-bottom: 16px;
+            vertical-align: middle;
+        }
+
+    .table tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    .created-date {
+        font-size: 0.875rem;
+        color: #6b7280;
+        white-space: nowrap;
+    }
+
+    .btn-delete {
+        color: #fff;
+        background-color: #dc3545;
+        border: none;
+        padding: 6px 12px;
+        font-size: 0.875rem;
+        border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+        background-color: #c82333;
+    }
+
+    .modal-title{
+        font-weight:bolder;
+        font-size:1.5em;
+    }
+</style>
+
+<div class="container table-container">
+    <div class="d-flex justify-content-between align-items-center ">
+        <div class="table-title text-center flex-grow-1 mt-1">Rol Listesi</div>
+        <div class="mb-4">
+            <a class="btn btn-outline-success p-2" data-bs-toggle="modal" data-bs-target="#addRoleModal">Rol Ekle</a>
+        </div>
+    </div>
+        <table class="table table-hover align-middle text-start">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Rol Adı</th>
+                    <th>Rol Oluşturan Kişi</th>
+                    <th>Rol Oluşturulma Tarihi</th>
+                    <th>Rol Güncelleyen Kişi</th>
+                    <th>Rol Güncelleme Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td><strong>@Model[i].RoleName</strong></td>
+                        
+                        <td>@Model[i].CreatedPerson</td>
+                        <td><span class="created-date">@Model[i].CreatedDate.ToString("dd MMMM yyyy HH:mm")</span></td>
+                        <td>@Model[i].UpdatedPerson</td>
+                    <td><span class="created-date">@Model[i].UpdatedDate?.ToString("dd MMMM yyyy HH:mm")</span></td>
+                        <td>
+                        <button type="button"
+                                class="btn btn-outline-warning btn-update-user mx-2"
+                                data-id="@Model[i].Id"
+                                data-name="@Model[i].RoleName"
+                                data-bs-toggle="modal"
+                                data-bs-target="#updateRoleModal">
+                            Güncelle
+                        </button>
+
+                            <button type="submit" class="btn btn-outline-danger btn-delete-user" data-id="@Model[i].Id">Sil</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+<!-- Rol Ekle -->
+<div class="modal fade" id="addRoleModal" tabindex="-1" aria-labelledby="addRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="addRoleForm">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark font-weight-bold" id="addRoleModalLabel">Yeni Rol Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="roleNameInput" name="RoleName" placeholder="Rol Adı" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Ekle</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Rol Güncelle -->
+<div class="modal fade" id="updateRoleModal" tabindex="-1" aria-labelledby="updateRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="updateRoleForm">
+                <input type="hidden" id="updateRoleId" name="Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark font-weight-bold" id="updateRoleModalLabel">Rol Güncelle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        
+                        <input type="text" class="form-control" id="updateRoleNameInput" name="RoleName" placeholder="Rol Adı" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-warning">Güncelle</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $(document).ready(function () {
+
+        // Rol ekleme işlemi
+        $("#addRoleForm").submit(function (e) {
+            e.preventDefault();
+
+            var roleName = $("#roleNameInput").val();
+
+            $.ajax({
+                url: '/Admin/Role/AddRole',
+                method: 'POST',
+                data: { RoleName: roleName },
+                success: function (response) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Başarılı',
+                        text: response.message,
+                        confirmButtonText: 'Tamam'
+                    }).then(() => {
+                        location.reload();
+                    });
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata',
+                        text: 'Rol eklenirken bir hata oluştu',
+                    });
+                }
+            });
+        });
+
+        // Rol silme işlemi
+        $(".btn-delete-user").click(function () {
+            var roleId = $(this).data("id");
+
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: "Bu rolü silmek üzeresiniz!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Evet, sil',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/Admin/Role/DeleteRole',
+                        method: 'DELETE',
+                        data: { id: roleId },
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Silindi',
+                                    text: response.message
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata',
+                                    text: response.message
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Hata',
+                                text: 'Rol silinirken bir hata oluştu'
+                            });
+                        }
+                    });
+                }
+            });
+        });
+
+        //Güncelleme İşlemi
+
+        $(".btn-update-user").click(function () {
+            var roleId = $(this).data("id");
+            var roleName = $(this).data("name");
+
+            $("#updateRoleId").val(roleId);
+            $("#updateRoleNameInput").val(roleName);
+        });
+
+        
+        $("#updateRoleForm").submit(function (e) {
+            e.preventDefault();
+
+            var roleData = {
+                Id: $("#updateRoleId").val(),
+                RoleName: $("#updateRoleNameInput").val()
+            };
+
+            $.ajax({
+                url: '/Admin/Role/UpdateRole',
+                method: 'POST',
+                data: roleData,
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Başarılı',
+                            text: response.message
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Hata',
+                            text: response.message
+                        });
+                    }
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata',
+                        text: 'Güncelleme sırasında bir hata oluştu.'
+                    });
+                }
+            });
+        });
+
+    });
+</script>
+
+
+
+
+
+

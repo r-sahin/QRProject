@@ -1,0 +1,172 @@
+﻿@using QRProject.Areas.Admin.Models
+
+@model ParticipantStatisticResultViewModel
+@{
+    ViewData["Title"] = "GetParticipantStatistic";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+}
+
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #e0eafc, #cfdef3);
+        color: #333;
+    }
+
+    .section {
+        padding: 80px 30px;
+    }
+
+    .tomorrow {
+        color: #343a40;
+        font-size: 2.5em;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 50px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .back {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 30px;
+    }
+
+        .back a {
+            color: #fff;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            border-radius: 8px;
+            padding: 12px 25px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+            .back a:hover {
+                background: linear-gradient(135deg, #2575fc, #6a11cb);
+                box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            }
+
+    .card-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 50px;
+    }
+
+    .stat-card {
+        width: 320px;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        position: relative;
+        background: #fff;
+        border: 3px solid transparent;
+        background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #4caf50, #81c784);
+        background-origin: border-box;
+        background-clip: content-box, border-box;
+        transition: all 0.4s ease;
+        overflow: hidden;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            z-index: 0;
+            transition: opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .stat-card:hover:before {
+            opacity: 1;
+        }
+
+    .stat-header {
+        font-size: 1.6em;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #333;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-value {
+        font-size: 2.5em;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #4caf50;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card.bg-success {
+        background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #007bff, #6ec5ff);
+    }
+
+    .stat-card.bg-secondary {
+        background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #6c757d, #a9b3b8);
+    }
+
+    p {
+        font-size: 1.1em;
+        font-weight: 500;
+        color: #555;
+        position: relative;
+        z-index: 1;
+    }
+</style>
+
+<div class="container section">
+    <span class="tomorrow">@DateTime.Now.AddDays(1).ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("tr-TR")) Katılımcı Sayıları</span>
+    <div class="back">
+        <a href="/admin/Participant/TomorrowParticipants">Katılımcı Listesine Geri Dön</a>
+    </div>
+
+    <!-- Kurum Bazında Katılımcı -->
+    <div class="card-container">
+        @foreach (var item in Model.KurumuToplamı)
+        {
+            <div class="stat-card">
+                <div class="stat-header">@item.Kurumu</div>
+                <div class="stat-value">@item.KurumuToplamı</div>
+                <p>Toplam Katılımcı</p>
+            </div>
+        }
+    </div>
+
+    <!-- Ziyaret Sebebi Bazında Katılımcı -->
+    <div class="card-container">
+        @foreach (var item in Model.ZiyaretSebebiToplam)
+        {
+            <div class="stat-card bg-success">
+                <div class="stat-header">@item.ZiyaretSebebi</div>
+                <div class="stat-value">@item.ZiyaretSebebiToplam</div>
+                <p>Toplam Katılımcı</p>
+            </div>
+        }
+    </div>
+
+    <!-- Toplam Katılımcı Sayısı -->
+    <div class="card-container">
+        <div class="stat-card bg-secondary">
+            <div class="stat-header">Toplam Katılımcı Sayısı</div>
+            <div class="stat-value">@Model.TotalParticipant</div>
+        </div>
+    </div>
+</div>
+

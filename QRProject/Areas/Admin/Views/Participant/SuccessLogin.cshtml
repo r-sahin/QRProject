@@ -1,0 +1,95 @@
+﻿@using QRProject.Areas.Admin.Models
+@model IEnumerable<SuccessLoginViewModel>
+@{
+    ViewData["Title"] = "SuccessLogin";
+    Layout = "~/Views/Shared/Layout_Customize.cshtml";
+    var count = 0;
+}
+<style>
+    #searchInput {
+        border-color: #fbbf24;
+        padding: 10px 15px;
+        font-size: 1rem;
+        width: 340px;
+    }
+
+        #searchInput:focus {
+            border-color: #fbbf24;
+            outline: none;
+        }
+</style>
+<div class="container my-3">
+    <div class="d-flex align-items-center justify-content-between mb-4 mt-4 title py-3 px-4 text-dark" style="background:#fbbf24; border-radius:10px; ">
+        <h2 class="text-center fw-bold d-flex align-items-center">@ViewBag.selectedDate - Giriş Yapan Katılımcı Listesi</h2>
+        <div>
+            <a href="@Url.Action("ParticipantList", "Participant", new { gun = ViewBag.Gun, ay = ViewBag.Ay, yil = ViewBag.Yıl })" class="btn btn-outline-success">Katılımcı Listesine Geri Dön</a>
+        </div>
+    </div>
+
+    <div class="mb-3 align-items-center justify-content-end d-flex">
+        <input type="text" id="searchInput" class="form-control col-md-6" placeholder="İsim veya soyisim arayın..." onkeyup="filterTable()" />
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-danger text-center">
+            <strong>@ViewBag.selectedDate tarihi için giriş yapan bir katılımcı bulunamadı!</strong>
+        </div>
+    }
+
+    else
+    {
+        <table id="participantTable" class="table table-hover table-bordered shadow-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th>#</th>
+                    <th>İsim Soyisim</th>
+                    <th>Email</th>
+                    <th>Ziyaret Sebebi</th>
+                    <th>Kurum</th>
+                    <th>Geldiği Saat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var participant in Model)
+                {
+                    <tr>
+                        <td>@(++count)</td>
+                        <td>@participant.NameSurname</td>
+                        <td>@participant.Email</td>
+                        <td>@participant.ZiyaretSebebi</td>
+                        <td>@participant.Kurumu</td>
+                        <td>@participant.GeldigiTarih.ToString("H.mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+   
+       
+     
+
+</div>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script>
+    function filterTable() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        const table = document.getElementById('participantTable');
+        const rows = table.getElementsByTagName('tr');
+
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let found = false;
+
+            for (let j = 0; j < cells.length; j++) {
+                if (cells[j].innerText.toLowerCase().includes(searchInput)) {
+                    found = true;
+                    break;
+                }
+            }
+
+            rows[i].style.display = found ? '' : 'none';
+        }
+    }
+</script>
+
